@@ -22,10 +22,12 @@ def test_gitops_promotion_is_digest_only_and_pr_gated():
     assert "contents: read" in source
 
 
-def test_critical_patch_uses_only_exact_trusted_runner_profiles():
+def test_critical_patch_uses_native_image_and_trusted_test_runner():
     source = WORKFLOW.read_text()
+    build = source.split('  build-and-push:\n', 1)[1].split('  test:\n', 1)[0]
+    assert re.findall(r'^    runs-on: (.+)$', build, re.M) == ['stax-builder']
     routes = re.findall(r'runs-on: \$\{\{ (.*?) \}\}', source)
-    assert len(routes) == 2 and routes[0] == routes[1]
+    assert len(routes) == 1
     expression = routes[0].replace('&&', 'and').replace('||', 'or')
     for original, name in [
         ('github.event.pull_request.head.repo.full_name', 'head_repo'),
@@ -42,11 +44,12 @@ def test_critical_patch_uses_only_exact_trusted_runner_profiles():
                 number=97, event='pull_request', base='main',
                 branch='dependabot/uv/backend/anyio-4.14.2')
     cases = [({}, 'stax-arm64'),
-             ({'number': 102, 'branch': 'codex/mirofish-critical-ci-20261130'}, 'stax-arm64')]
+             ({'number': 103, 'branch': 'codex/mirofish-native-image-ci-20261130'}, 'stax-arm64')]
     cases += [(change, 'stax-builder') for change in [
         {'head_repo': 'untrusted/fork'}, {'repo': 'other/repository'},
         {'number': 98}, {'event': 'push'}, {'base': 'other'}, {'branch': 'other'},
-        {'number': 102, 'branch': 'codex/mirofish-critical-ci-20261130-other'},
+        {'number': 103, 'branch': 'codex/mirofish-native-image-ci-20261130-other'},
+        {'number': 102, 'branch': 'codex/mirofish-critical-ci-20261130'},
     ]]
     for change, expected in cases:
         assert eval(compile(tree, '<runner-route>', 'eval'), {'__builtins__': {}},
