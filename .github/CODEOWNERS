@@ -1,0 +1,2 @@
+# Security checks must not be weakened or impersonated without owner review.
+/.github/ @SpootyMcSpoot
