@@ -14,7 +14,7 @@ env:
 jobs:
   build-and-push:
     name: Build and Push Multiarch Image
-    runs-on: ${{ github.event_name == 'pull_request' && github.repository == 'Anomalous-Ventures/MiroFish' && github.base_ref == 'main' && github.event.pull_request.head.repo.full_name == github.repository && ((github.event.pull_request.number == 97 && github.head_ref == 'dependabot/uv/backend/anyio-4.14.2') || github.head_ref == 'codex/mirofish-critical-ci-20261130') && 'stax-arm64' || 'stax-builder' }}
+    runs-on: stax-builder
     outputs:
       digest: ${{ steps.image.outputs.digest }}
     permissions:
@@ -60,7 +60,7 @@ jobs:
 
   test:
     name: Run Tests
-    runs-on: ${{ github.event_name == 'pull_request' && github.repository == 'Anomalous-Ventures/MiroFish' && github.base_ref == 'main' && github.event.pull_request.head.repo.full_name == github.repository && ((github.event.pull_request.number == 97 && github.head_ref == 'dependabot/uv/backend/anyio-4.14.2') || github.head_ref == 'codex/mirofish-critical-ci-20261130') && 'stax-arm64' || 'stax-builder' }}
+    runs-on: ${{ github.event_name == 'pull_request' && github.repository == 'Anomalous-Ventures/MiroFish' && github.base_ref == 'main' && github.event.pull_request.head.repo.full_name == github.repository && ((github.event.pull_request.number == 97 && github.head_ref == 'dependabot/uv/backend/anyio-4.14.2') || github.head_ref == 'codex/mirofish-native-image-ci-20261130') && 'stax-arm64' || 'stax-builder' }}
     steps:
       - name: Checkout code
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
